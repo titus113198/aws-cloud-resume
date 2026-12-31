@@ -20,7 +20,15 @@ node --test tests/counter.cjs
 node tests/portfolio.cjs chromium webkit
 ```
 
-With no output argument, the builder and release tests use `dist/`. Only the selected build is uploaded as a workflow artifact. Its root contains `index.html` and a content-versioned `releases/` directory. The builder reads the referenced styles, scripts, WebP images and SVG icons. The private PDF and legacy site are excluded. The only shared legacy input is the reviewed [counter client](../Resume_Project/counter.js).
+With no output argument, the builder and release tests use `dist/`. Only the selected build is uploaded as a workflow artifact. Its root contains `index.html` and a content-versioned `releases/` directory. The builder reads the referenced styles, scripts, WebP images and SVG icons. Default builds omit the résumé download and legacy site. The only shared legacy input is the reviewed [counter client](../Resume_Project/counter.js).
+
+For a private download rehearsal, use a fresh output directory and pass `--with-resume` to both the builder and the release tests. This includes the ignored local `portfolio-preview/TG-AWS.pdf` as `Titus-Greene-Resume.pdf` under the versioned prefix. The tests compare its bytes and verify that initial page loads skip the PDF. GitHub Actions runs these checks with `--resume-link` and the approved SHA-256 digest. This produces the same release prefix with no PDF in the workflow artifact.
+
+## Publishing a résumé
+
+The protected production job reconstructs the PDF from two environment secrets, validates its SHA-256 digest before requesting AWS credentials, then uploads the PDF with an attachment filename. The workflow checks every asset through CloudFront before publishing the homepage. A missing input or digest mismatch stops publication.
+
+To replace the PDF, review the version intended for public download. Gzip it, encode that result as a single line of Base64 and split after 40,000 characters. Store the two consecutive pieces as `RESUME_PDF_GZ_1` and `RESUME_PDF_GZ_2` in the production environment. Keep each part within GitHub’s secret size limit. Update `RESUME_SHA256` in the workflow with the SHA-256 digest of the original PDF. Keep the document and encoded parts out of Git and logs. After publication the download is public and old versioned objects are retained.
 
 | Version | Counter behavior |
 | --- | --- |

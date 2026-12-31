@@ -47,6 +47,15 @@ async function test(engine) {
     await page.addInitScript({path: axe})
     await page.goto(origin + '/portfolio-preview/index.html')
     const at = selector => page.locator(selector)
+    const external = at('a[href^="https://"]')
+    assert.equal(await external.count(), 7)
+    assert(await external.evaluateAll(links => links.every(a =>
+      a.target === '_blank' && a.relList.contains('noopener') &&
+      a.relList.contains('noreferrer') && a.getAttribute('aria-describedby') === 'new-tab')))
+    assert.equal(await at('a[href^="#"][target]').count(), 0)
+    assert.equal(await at('a[download]').getAttribute('href'), 'TG-AWS.pdf')
+    assert.equal(await at('a[download]').getAttribute('download'), 'Titus-Greene-Resume.pdf')
+    assert.equal(await at('#about img').getAttribute('src'), 'images/avatar-glasses.webp')
     const key = k => page.keyboard.press(k)
     const focused = selector => at(selector).evaluate(el => el === document.activeElement)
     const size = (width, height) => page.setViewportSize({width, height})

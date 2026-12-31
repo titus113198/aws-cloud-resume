@@ -17,6 +17,7 @@
 <script defer src="portfolio.js"></script>
 <script defer src="lab.js"></script></head>
 <body id="top">
+<span id="new-tab" hidden>Opens in a new tab</span>
 <a href="#main" class="skip">Skip to main content</a>
 <header>
   <a class="brand" href="#top" aria-label="Titus Greene, back to top"><b aria-hidden="true">&gt;_</b> <span>Titus Greene</span></a>
@@ -43,10 +44,19 @@
 <h1>Titus <span>Greene</span><em>.</em></h1>
 <div class="role">Systems Reliability Engineer II <span>|</span> CISSP</div>
 <p>IT is what I do for a living and what I explore for fun. When the workday ends, you'll often find me spinning up another cluster in my homelab, experimenting with new technologies, and turning curiosity into practical solutions.</p>
-<div class="actions"><a class="primary" href="#work">Explore projects ↓</a><a href="https://github.com/titus113198">GitHub ↗</a><a href="https://www.linkedin.com/in/titus-greene-cissp-06b765154/">LinkedIn ↗</a></div>
+<div class="actions">
+  <a class="primary" href="#work">Explore projects ↓</a>
+  <a class="resume" href="TG-AWS.pdf" download="Titus-Greene-Resume.pdf" type="application/pdf" aria-label="Download résumé (PDF)">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+    Download résumé
+  </a>
+</div>
+<div class="hero-links">
+  <a href="https://github.com/titus113198" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab">GitHub ↗</a>
+  <a href="https://www.linkedin.com/in/titus-greene-cissp-06b765154/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab">LinkedIn ↗</a>
 <a class="meter" href="#architecture">
 <svg width="20" height="16" viewBox="0 0 20 16" fill="currentColor" aria-hidden="true"><path d="M0 6h2V4h3V2h10v2h3v2h2v4h-2v2h-3v2H5v-2H2v-2H0z"/><circle cx="10" cy="8" r="5" fill="white"/><circle cx="10" cy="8" r="3"/></svg>
-<strong id="count" aria-live="polite">—</strong> <span id="counterLabel">Page views</span> <b>↗</b></a></div>
+<strong id="count" aria-live="polite">—</strong> <span id="counterLabel">Page views</span> <b>↗</b></a></div></div>
 <canvas width="240" height="200" role="img" aria-label="Pixel art of a tiny server lab on a floating island with pine trees and a waterfall"></canvas>
 <button id="motion" hidden aria-label="Pause island animation" title="Pause island animation">
   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zm6 0h4v12H9z"/></svg>
@@ -88,7 +98,7 @@
   </div>
   <div class="study-links">
     <button onclick="document.getElementById('aws-study').showModal()">Read the Terraform case study →</button>
-    <a href="https://github.com/titus113198/aws-cloud-resume">View source on GitHub ↗</a>
+    <a href="https://github.com/titus113198/aws-cloud-resume" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab">View source on GitHub ↗</a>
   </div>
 </article>
 <dialog id="aws-study" aria-label="AWS Cloud Resume case study"><form method="dialog"><button aria-label="Close">×</button></form>
@@ -97,7 +107,7 @@
 <h4>What I changed</h4><p>I imported the existing resources into Terraform. I kept the shared DNS zone outside this project and imported only the résumé alias.</p>
 <h4>Why the ZIP mattered</h4><p>Git checked out the Python file with different line endings on my Mac. The ZIP also stored different file permissions. I pinned both, matched the deployed hash, and restored the missing filename and publish settings in local state.</p>
 <h4>The result</h4><p>Terraform reported zero additions, changes or deletions. The deployed function stayed in place.</p>
-<a href="https://github.com/titus113198/aws-cloud-resume">View repository ↗</a></dialog>
+<a href="https://github.com/titus113198/aws-cloud-resume" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab">View repository ↗</a></dialog>
 
 <div class="labs" id="homelab">
   <section id="proxmox" aria-labelledby="proxmox-title">
@@ -161,7 +171,7 @@
 <section id="about" aria-labelledby="about-title">
   <div class="bio">
     <div class="intro">
-      <img src="images/avatar.webp" width="88" height="88" loading="lazy" decoding="async" alt="Illustrated portrait of Titus Greene">
+      <img src="images/avatar-glasses.webp" width="88" height="88" loading="lazy" decoding="async" alt="Illustrated portrait of Titus Greene wearing black glasses">
       <div>
         <h2 id="about-title">About me<span>.</span></h2>
         <small>RTP, NC</small>
@@ -180,7 +190,7 @@
     </ol>
     <small>Education</small>
     <p><strong>Western Governors University</strong>MS · Cybersecurity and Information Assurance (2026)<br>BS · Information Technology (2024)</p>
-    <a href="https://www.linkedin.com/in/titus-greene-cissp-06b765154/">Full experience on LinkedIn ↗</a>
+    <a href="https://www.linkedin.com/in/titus-greene-cissp-06b765154/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab">Full experience on LinkedIn ↗</a>
   </div>
 </section>
 <section id="certs" aria-labelledby="cert-title">
@@ -222,6 +232,6 @@
     </section>
   </div>
 </section>
-</main><footer><a href="https://www.linkedin.com/in/titus-greene-cissp-06b765154/">Connect on LinkedIn ↗</a><a class="credit" href="https://github.com/selfhst/icons">Lab icons by selfh.st ↗</a><a href="#top">Back to top ↑</a>
+</main><footer><a href="https://www.linkedin.com/in/titus-greene-cissp-06b765154/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab">Connect on LinkedIn ↗</a><a class="credit" href="https://github.com/selfhst/icons" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab">Lab icons by selfh.st ↗</a><a href="#top">Back to top ↑</a>
 <a id="to-top" href="#top" aria-label="Back to top" hidden>↑</a></footer>
 </body></html>

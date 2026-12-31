@@ -20,6 +20,9 @@ on:
 permissions:
   contents: read
 
+env:
+  RESUME_SHA256: "ab6c4387118039f1ee231cf5e3edeceaa37b7121c695f2a44cb75a05aaec5870"
+
 jobs:
   check:
     runs-on: ubuntu-24.04
@@ -36,8 +39,8 @@ jobs:
           "$RUNNER_TEMP/counter/bin/python" tests/test_counter.py
           npm install --no-save --ignore-scripts playwright@1.62.1 axe-core@4.10.3
           node_modules/.bin/playwright install --with-deps chromium-headless-shell webkit
-          node scripts/build-site.cjs
-          node tests/release.cjs
+          node scripts/build-site.cjs --resume-link
+          node tests/release.cjs --resume-link
           node tests/portfolio.cjs chromium webkit
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
@@ -95,6 +98,21 @@ jobs:
           else
             grep -q 'Page views paused' site/index.html
           fi
+      - name: Assemble and verify the approved résumé
+        shell: bash
+        env:
+          PDF_PART_1: ${{ secrets.RESUME_PDF_GZ_1 }}
+          PDF_PART_2: ${{ secrets.RESUME_PDF_GZ_2 }}
+        run: |
+          set -euo pipefail
+          test -n "$PDF_PART_1"
+          test -n "$PDF_PART_2"
+          pdf=$(grep -oE 'releases/[0-9a-f]{20}/Titus-Greene-Resume\.pdf' site/index.html)
+          [[ "$pdf" =~ ^releases/[0-9a-f]{20}/Titus-Greene-Resume\.pdf$ ]]
+          test ! -e "site/$pdf"
+          printf '%s%s' "$PDF_PART_1" "$PDF_PART_2" | base64 --decode | gzip -dc > "site/$pdf"
+          printf '%s  %s\n' "$RESUME_SHA256" "site/$pdf" | shasum -a 256 -c
+          echo "PDF_PATH=$pdf" >> "$GITHUB_ENV"
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
@@ -122,7 +140,10 @@ jobs:
                     (.AllowedMethods.Items | index("POST") != null) and
                     any(.FunctionAssociations.Items[]?; .EventType == "viewer-request"))
                 )))' >/dev/null
-          aws s3 cp site/releases/ "s3://$BUCKET/releases/" --recursive --no-follow-symlinks \
+          aws s3 cp "site/$PDF_PATH" "s3://$BUCKET/$PDF_PATH" --no-follow-symlinks \
+            --content-type application/pdf --content-disposition 'attachment; filename="Titus-Greene-Resume.pdf"' \
+            --cache-control 'public,max-age=31536000,immutable' --only-show-errors
+          aws s3 cp site/releases/ "s3://$BUCKET/releases/" --recursive --no-follow-symlinks --exclude '*.pdf' \
             --cache-control 'public,max-age=31536000,immutable' --only-show-errors
           # Keep the current page intact if a versioned asset is missing or different.
           verify_public_file() {

@@ -1,5 +1,6 @@
 // Only loaded by the local preview. Release builds omit this file.
-document.querySelector('#counterLabel').textContent = 'Preview views · this browser'
+document.querySelector('#counterLabel').textContent = 'Preview views'
+document.querySelector('.meter').title = 'Preview views in this browser only'
 const count = document.querySelector('#count')
 try {
   const key = 'greene:preview:views'

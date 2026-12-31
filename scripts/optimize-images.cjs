@@ -17,10 +17,10 @@ const sharedBadges = {
 async function generate() {
   await fs.mkdir(output, {recursive: true})
   // Keep the full composition. The circular portrait is cropped by CSS.
-  await sharp(path.join(originals, 'avatar.jpg'))
+  await sharp(path.join(preview, 'avatar-glasses.jpg'))
     .resize({height: 264, withoutEnlargement: true})
     .webp({quality: 86, effort: 6})
-    .toFile(path.join(output, 'avatar.webp'))
+    .toFile(path.join(output, 'avatar-glasses.webp'))
 
   const badges = path.join(preview, 'badges')
   const sources = new Map()
