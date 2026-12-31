@@ -3,8 +3,11 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const {chromium} = require('playwright')
-const output = path.resolve(process.argv[2] || 'dist')
+const output = path.resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) || 'dist')
 const production = 'https://resume.greeneteck.com'
+const withResume = process.argv.includes('--with-resume')
+const linkOnly = process.argv.includes('--resume-link')
+const resumePath = /^releases\/[a-f0-9]{20}\/Titus-Greene-Resume\.pdf$/
 
 async function check(browser, mode, origin, status) {
   const dir = path.join(output, mode)
@@ -14,6 +17,7 @@ async function check(browser, mode, origin, status) {
     return stats.isFile()
   })
   for (const file of files) {
+    if (withResume && resumePath.test(file)) continue
     assert.match(file, /^(index\.html|releases\/[a-f0-9]{20}\/(?:[\w-]+\.(?:js|css)|images\/[\w-]+\.webp|logos\/(?:aws\/)?[\w.-]+\.svg))$/)
     assert(!file.includes('preview-counter'))
   }
@@ -46,13 +50,28 @@ async function check(browser, mode, origin, status) {
   const expected = active ? (status === 200 ? '12,345' : 'Unavailable') : '—'
   await page.waitForFunction(text => document.querySelector('#count').textContent === text, expected)
   assert.equal(await page.locator('#counterLabel').innerText(), mode === 'live' ? 'Page views' : 'Page views paused')
-  assert.equal(await page.locator('a[href*=".pdf"], a.resume').count(), 0)
+  const download = page.locator('a[href*=".pdf"], a.resume')
+  assert.equal(await download.count(), withResume || linkOnly ? 1 : 0)
+  assert.equal(files.filter(file => resumePath.test(file)).length, withResume ? 1 : 0)
+  if (withResume || linkOnly) {
+    const href = await download.getAttribute('href')
+    assert.match(href, resumePath)
+    assert.equal(await download.getAttribute('download'), 'Titus-Greene-Resume.pdf')
+    assert(!await download.getAttribute('target'))
+    assert(files.includes(href.replace('Titus-Greene-Resume.pdf','images/avatar-glasses.webp')))
+    if (withResume) assert.deepEqual(fs.readFileSync(path.join(dir, href)), fs.readFileSync(path.join(__dirname, '../portfolio-preview/TG-AWS.pdf')))
+    assert(!loaded.has(href), 'PDF should load only when requested')
+  }
+  const external = page.locator('a[href^="https://"]')
+  assert.equal(await external.count(), 7)
+  assert(await external.evaluateAll(links => links.every(a => a.target === '_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer'))))
+  assert.equal(await page.locator('a[href^="#"][target]').count(), 0)
   assert.equal(await page.evaluate(() => localStorage.getItem('greene:preview:views')), null)
   await page.locator('.meter').click()
   assert.match(await page.locator('.explain p').innerText(), /POST to \/api\/views/)
   assert.doesNotMatch(await page.locator('body').textContent(), /preview views|planned counter|this preview/i)
   assert.deepEqual(errors, [])
-  assert.deepEqual(files.filter(file => !loaded.has(file)), [])
+  assert.deepEqual(files.filter(file => !resumePath.test(file) && !loaded.has(file)), [])
   assert.equal(calls.length, active ? 1 : 0)
   for (const req of calls) {
     assert.equal(req.method(), 'POST')

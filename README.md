@@ -35,10 +35,13 @@ preview_dir="$(mktemp -d)"
 mkdir -p "$preview_dir/portfolio-preview"
 cp -R portfolio-preview/*.html portfolio-preview/*.css portfolio-preview/*.js \
   portfolio-preview/images portfolio-preview/logos "$preview_dir/portfolio-preview/"
+if [ -f portfolio-preview/TG-AWS.pdf ]; then
+  cp portfolio-preview/TG-AWS.pdf "$preview_dir/portfolio-preview/"
+fi
 python3 -m http.server 8348 --bind 127.0.0.1 --directory "$preview_dir"
 ```
 
-Open [the local preview](http://127.0.0.1:8348/portfolio-preview/) and stop the server with Ctrl+C. No AWS credentials or build step are required. The résumé download is temporarily removed. The private PDF stays outside both release builds.
+Open [the local preview](http://127.0.0.1:8348/portfolio-preview/) and stop the server with Ctrl+C. No AWS credentials or build step are required. The download button uses the ignored local file `portfolio-preview/TG-AWS.pdf`. A fresh clone does not include the PDF. GitHub Actions checks the link in the test build and adds the verified PDF only during the protected production job.
 
 The [preview test report](docs/portfolio-testing.md#performance-pass) covers mobile layouts, accessibility, loading times and the pixel-art animation.
 
