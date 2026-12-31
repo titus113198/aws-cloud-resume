@@ -1,0 +1,2 @@
+# Preserve the deployed Lambda package bytes on all platforms.
+infra/lambda/func.py text eol=crlf

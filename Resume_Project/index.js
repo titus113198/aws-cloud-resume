@@ -53,13 +53,3 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         });
     });
 });
-
-fetch('https://j536xu7mdymul76krja65n4af40pkila.lambda-url.us-east-1.on.aws/')
-  .then(response => response.json())
-  .then(data => {
-    console.log(data);
-    document.getElementById('result').innerHTML = JSON.stringify(data);
-  })
-  .catch(error => {
-    console.error('Error fetching data:', error);
-  });

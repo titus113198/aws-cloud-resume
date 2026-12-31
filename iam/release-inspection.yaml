@@ -1,0 +1,96 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Temporary preflight reads for Cloud Resume. No deployment or GitHub access.
+Parameters:
+  ExpiresAt:
+    Type: String
+    Description: Absolute UTC cutoff. Choose two hours after approval. No default.
+    AllowedPattern: '^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+Resources:
+  InspectionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: ResumeReleaseInspection
+      Description: MFA-required read-only checks for the Cloud Resume release
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRole
+            Principal:
+              AWS: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:user/resume-dev'
+            Condition:
+              Bool:
+                aws:MultiFactorAuthPresent: 'true'
+              DateLessThan:
+                aws:CurrentTime: !Ref ExpiresAt
+      Policies:
+        - PolicyName: InspectResumeReadiness
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ExpireExistingSessions
+                Effect: Deny
+                Action: '*'
+                Resource: '*'
+                Condition:
+                  DateGreaterThanEquals:
+                    aws:CurrentTime: !Ref ExpiresAt
+              - Sid: RegionalInventory
+                Effect: Allow
+                Action:
+                  - lambda:GetAccountSettings
+                  - lambda:ListFunctions
+                  - wafv2:ListWebACLs
+                  - pricingplanmanager:ListSubscriptions
+                  - shield:ListProtections
+                  - freetier:GetAccountPlanState
+                  - cloudfront:ListOriginAccessControls
+                Resource: '*'
+                Condition:
+                  StringEquals:
+                    aws:RequestedRegion: us-east-1
+              - Sid: InspectFunctionConcurrency
+                Effect: Allow
+                Action: lambda:GetFunctionConcurrency
+                Resource: !Sub 'arn:${AWS::Partition}:lambda:us-east-1:${AWS::AccountId}:function:myfunc'
+              - Sid: InspectGuard
+                Effect: Allow
+                Action: cloudfront:DescribeFunction
+                Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:function/resume-counter-guard'
+              - Sid: InspectSubscriptionStack
+                Effect: Allow
+                Action:
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                Resource: !Sub 'arn:${AWS::Partition}:cloudformation:us-east-1:${AWS::AccountId}:stack/resume-cloudfront-free/*'
+              - Sid: CheckCounterOnly
+                Effect: Allow
+                Action: dynamodb:GetItem
+                Resource: !Sub 'arn:${AWS::Partition}:dynamodb:us-east-1:${AWS::AccountId}:table/cloud-resume-challenge'
+                Condition:
+                  ForAllValues:StringEquals:
+                    dynamodb:LeadingKeys: ['1']
+                    dynamodb:Attributes: [id, views]
+                  'Null':
+                    dynamodb:LeadingKeys: 'false'
+                    dynamodb:Attributes: 'false'
+              - Sid: CheckPolicyConsumers
+                Effect: Allow
+                Action: iam:ListEntitiesForPolicy
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/aws_iam_policy_for_terraform_resume_project_policy'
+              - Sid: CheckGitHubTrust
+                Effect: Allow
+                Action: iam:GetOpenIDConnectProvider
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+              - Sid: CheckPublisherName
+                Effect: Allow
+                Action: iam:GetRole
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/ResumePortfolioPublisher'
+              - Sid: CheckResumeDevAccess
+                Effect: Allow
+                Action: iam:SimulatePrincipalPolicy
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:user/resume-dev'
+Outputs:
+  InspectionRoleArn:
+    Value: !GetAtt InspectionRole.Arn
