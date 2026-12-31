@@ -32,3 +32,6 @@ override.tf.json
 # Ignore CLI configuration files
 .terraformrc
 terraform.rc
+
+# Temporary state import declarations for the Phase 3 grant retirements.
+/retiring.tf
