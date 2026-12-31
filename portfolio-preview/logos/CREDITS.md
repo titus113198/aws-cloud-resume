@@ -1,0 +1,3 @@
+The Proxmox, Grafana, Prometheus, Loki and Wazuh SVG icons are unmodified from [selfh.st/icons](https://github.com/selfhst/icons/tree/main/svg) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Product names and marks belong to their respective owners.
+
+Amazon Route 53, Amazon CloudFront, Amazon S3, AWS Lambda and Amazon DynamoDB service icons © Amazon Web Services, Inc. or its affiliates. Unmodified SVGs from the [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) [July 31, 2026 package](https://d1.awsstatic.com/onedam/marketing-channels/website/public/shared/architecture-icon-release/Icon-package_07312026.5846e92413caa21490223536cc97f1269e44fa92.zip). The browser-side JavaScript symbol is a separate custom illustration.

@@ -1,0 +1,71 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: GitHub Actions publisher for the production Cloud Resume site only
+Parameters:
+  ProviderMode:
+    Type: String
+    AllowedValues: [existing, create]
+    Description: Use existing when the GitHub provider already trusts sts.amazonaws.com. Create only after confirming absence.
+  DistributionId:
+    Type: String
+    AllowedPattern: '[A-Z0-9]+'
+    Description: ID of the existing resume.greeneteck.com distribution
+Conditions:
+  CreateProvider: !Equals [!Ref ProviderMode, create]
+Resources:
+  GitHubProvider:
+    Condition: CreateProvider
+    Type: AWS::IAM::OIDCProvider
+    # Other roles may share this account-wide provider in the future.
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+  Publisher:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: ResumePortfolioPublisher
+      Description: Publish only reviewed production website files and refresh the portfolio distribution
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRoleWithWebIdentity
+            Principal:
+              Federated: !If
+                - CreateProvider
+                - !Ref GitHubProvider
+                - !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:repository_id: '797446621'
+                token.actions.githubusercontent.com:repository_owner_id: '140747667'
+                token.actions.githubusercontent.com:ref: refs/heads/main
+                token.actions.githubusercontent.com:environment: production
+                token.actions.githubusercontent.com:workflow: Portfolio checks and manual release
+                token.actions.githubusercontent.com:sub:
+                  - repo:titus113198/aws-cloud-resume:environment:production
+                  - repo:titus113198@140747667/aws-cloud-resume@797446621:environment:production
+      Policies:
+        - PolicyName: PublishPortfolio
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:s3:::tg-resume-challenge/index.html'
+                  - !Sub 'arn:${AWS::Partition}:s3:::tg-resume-challenge/releases/*'
+                Condition:
+                  StringEquals:
+                    s3:ResourceAccount: !Ref AWS::AccountId
+              - Effect: Allow
+                Action:
+                  - cloudfront:GetDistribution
+                  - cloudfront:CreateInvalidation
+                  - cloudfront:GetInvalidation
+                Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${DistributionId}'
+Outputs:
+  PublisherRoleArn:
+    Value: !GetAtt Publisher.Arn

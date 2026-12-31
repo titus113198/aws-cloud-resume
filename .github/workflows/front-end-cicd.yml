@@ -1,21 +1,141 @@
-name: Upload Website
+name: Portfolio checks and manual release
 
 on:
+  pull_request:
   push:
-    branches:
-    - main
+    branches: [main, v2]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Release mode (live requires verified Free plan and counter)"
+        type: choice
+        options: [maintenance, live]
+        required: true
+        default: maintenance
+      confirm:
+        description: "Type resume.greeneteck.com to authorize publishing this revision"
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
-  deploy:
-    runs-on: ubuntu-latest
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-    - uses: actions/checkout@master
-    - uses: jakejarvis/s3-sync-action@master
-      with:
-        args: --follow-symlinks --delete
-      env:
-        AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
-        AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-        AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        AWS_REGION: 'us-east-1'   # optional: defaults to us-east-1
-        SOURCE_DIR: 'Resume_Project'      # optional: defaults to entire repository
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the counter and both site builds offline
+        run: |
+          node --test tests/counter.cjs
+          python3 -m venv "$RUNNER_TEMP/counter"
+          "$RUNNER_TEMP/counter/bin/pip" install 'moto[dynamodb]==5.2.7'
+          "$RUNNER_TEMP/counter/bin/python" tests/test_counter.py
+          npm install --no-save --ignore-scripts playwright@1.62.1 axe-core@4.10.3
+          node_modules/.bin/playwright install --with-deps chromium-headless-shell webkit
+          node scripts/build-site.cjs
+          node tests/release.cjs
+          node tests/portfolio.cjs chromium webkit
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Validate Terraform and exercise mocked rollout stages
+        working-directory: infra
+        env:
+          AWS_EC2_METADATA_DISABLED: "true"
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -lockfile=readonly -input=false
+          terraform validate
+          terraform test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        with:
+          name: portfolio-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/${{ inputs.mode }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: check
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.confirm == 'resume.greeneteck.com' &&
+      (inputs.mode == 'maintenance' || inputs.mode == 'live')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: portfolio-production
+      cancel-in-progress: false
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MODE: ${{ inputs.mode }}
+      DISTRIBUTION: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+      BUCKET: tg-resume-challenge
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: portfolio-${{ github.run_id }}-${{ github.run_attempt }}
+          path: site
+      - name: Verify the selected release before requesting AWS credentials
+        run: |
+          test -n "$DISTRIBUTION"
+          test -s site/index.html
+          test -d site/releases
+          if [[ "$MODE" == live ]]; then
+            grep -q '/counter.js"' site/index.html
+          else
+            grep -q 'Page views paused' site/index.html
+          fi
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: resume-${{ github.run_id }}
+          aws-region: us-east-1
+      - name: Check destination, publish assets first and refresh HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          aws cloudfront get-distribution --id "$DISTRIBUTION" --output json |
+            jq -e --arg mode "$MODE" --arg bucket "$BUCKET" '
+              .Distribution | .Status == "Deployed" and
+              (.DistributionConfig |
+                .Enabled and .DefaultRootObject == "index.html" and
+                (.Aliases.Items | index("resume.greeneteck.com") != null) and
+                (.DefaultCacheBehavior.TargetOriginId as $id |
+                  any(.Origins.Items[]; .Id == $id and .DomainName == ($bucket + ".s3.us-east-1.amazonaws.com"))) and
+                ($mode == "maintenance" or (
+                  (.WebACLId | length > 0) and
+                  any(.Origins.Items[]; .Id == "counter" and (.OriginAccessControlId | length > 0)) and
+                  any(.CacheBehaviors.Items[]?;
+                    .PathPattern == "/api/views" and .TargetOriginId == "counter" and
+                    .CachePolicyId == "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" and
+                    .OriginRequestPolicyId == "b689b0a8-53d0-40ab-baf2-68738e2966ac" and
+                    (.AllowedMethods.Items | index("POST") != null) and
+                    any(.FunctionAssociations.Items[]?; .EventType == "viewer-request"))
+                )))' >/dev/null
+          aws s3 cp site/releases/ "s3://$BUCKET/releases/" --recursive --no-follow-symlinks \
+            --cache-control 'public,max-age=31536000,immutable' --only-show-errors
+          # Keep the current page intact if a versioned asset is missing or different.
+          verify_public_file() {
+            curl --fail --silent --show-error --max-time 20 --retry 2 \
+              "https://resume.greeneteck.com/$1" | cmp - "$2"
+          }
+          while IFS= read -r -d '' file; do
+            verify_public_file "${file#site/}" "$file"
+          done < <(find site/releases -type f -print0)
+          aws s3 cp site/index.html "s3://$BUCKET/index.html" --no-follow-symlinks \
+            --content-type 'text/html; charset=utf-8' --cache-control 'no-cache,max-age=0,must-revalidate'
+          id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" \
+            --paths '/' '/index.html' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$id"
+          verify_public_file '' site/index.html
+          verify_public_file index.html site/index.html

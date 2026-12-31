@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Titus Greene • Systems Reliability Engineer II | CISSP</title>
+<script>
+  // Resolve the saved preference before the first paint.
+  let themePreference
+  try { themePreference = localStorage.getItem('greene:theme') } catch {}
+  document.documentElement.dataset.theme = themePreference === 'dark' ||
+    (!themePreference && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
+</script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="theme.css">
+<script defer src="navigation.js"></script>
+<script defer src="island.js"></script>
+<script defer src="preview-counter.js"></script>
+<script defer src="portfolio.js"></script>
+<script defer src="lab.js"></script></head>
+<body id="top">
+<a href="#main" class="skip">Skip to main content</a>
+<header>
+  <a class="brand" href="#top" aria-label="Titus Greene, back to top"><b aria-hidden="true">&gt;_</b> <span>Titus Greene</span></a>
+  <button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+  </button>
+  <nav id="navigation" aria-label="Main">
+    <a href="#work">Projects</a>
+    <a href="#architecture">Architecture</a>
+    <a class="mobile-link" href="#homelab">Homelab</a>
+    <a href="#about">About</a>
+    <a href="#certs">Certifications</a>
+  </nav>
+  <div class="tools">
+    <button id="theme" aria-label="Dark mode" aria-pressed="false">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.1A9 9 0 0 1 9.9 3.3 9 9 0 1 0 20.7 14.1Z"/><path d="M17 3v6m-3-3h6"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<section class="hero"><div>
+<small><i></i> Cloud infrastructure • Kubernetes • Security</small>
+<h1>Titus <span>Greene</span><em>.</em></h1>
+<div class="role">Systems Reliability Engineer II <span>|</span> CISSP</div>
+<p>IT is what I do for a living and what I explore for fun. When the workday ends, you'll often find me spinning up another cluster in my homelab, experimenting with new technologies, and turning curiosity into practical solutions.</p>
+<div class="actions"><a class="primary" href="#work">Explore projects ↓</a><a href="https://github.com/titus113198">GitHub ↗</a><a href="https://www.linkedin.com/in/titus-greene-cissp-06b765154/">LinkedIn ↗</a></div>
+<a class="meter" href="#architecture">
+<svg width="20" height="16" viewBox="0 0 20 16" fill="currentColor" aria-hidden="true"><path d="M0 6h2V4h3V2h10v2h3v2h2v4h-2v2h-3v2H5v-2H2v-2H0z"/><circle cx="10" cy="8" r="5" fill="white"/><circle cx="10" cy="8" r="3"/></svg>
+<strong id="count" aria-live="polite">—</strong> <span id="counterLabel">Page views</span> <b>↗</b></a></div>
+<canvas width="240" height="200" role="img" aria-label="Pixel art of a tiny server lab on a floating island with pine trees and a waterfall"></canvas>
+<button id="motion" hidden aria-label="Pause island animation" title="Pause island animation">
+  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zm6 0h4v12H9z"/></svg>
+</button></section>
+<section class="highlights" aria-label="Professional highlights">
+  <dl>
+    <div><dt>Years in enterprise IT</dt><dd>6+</dd></div>
+    <div><dt>Production cases per month</dt><dd>~100</dd></div>
+    <div><dt>Nodes in my homelab cluster</dt><dd>3</dd></div>
+  </dl>
+</section>
+<section id="work"><h2>Selected projects<span>.</span></h2>
+<article id="architecture" aria-labelledby="architecture-title">
+  <small>01 / AWS Cloud Resume</small>
+  <h3 id="architecture-title">How this portfolio runs on AWS</h3>
+  <p>I built this site with a private S3 bucket, CloudFront and a serverless visitor counter. Select a step or trace a visit to see what happens when you open my portfolio.</p>
+  <div class="blueprint">
+    <div class="browser-demo" role="img" aria-label="Portfolio in a visitor’s browser">
+      <div class="address">resume.greeneteck.com</div>
+      <div class="mini-page" aria-hidden="true">
+        <div>Titus <span>Greene</span><em>.</em><div class="mini-lines"></div>
+          <div class="mini-counter">◉ Page views</div>
+        </div>
+        <canvas width="240" height="200"></canvas>
+      </div>
+    </div>
+    <div class="flows">
+      <h4>1 &nbsp; Load the portfolio</h4>
+      <div class="path" role="group" aria-label="Page delivery"></div>
+      <h4>2 &nbsp; Count the page view</h4>
+      <div class="path" role="group" aria-label="Visitor counter"></div>
+    </div>
+    <div class="guide">
+      <div class="explain" aria-live="polite" aria-atomic="true">
+        <h4></h4><p></p>
+      </div>
+      <button id="trace">▶ Trace a visit</button>
+    </div>
+  </div>
+  <div class="study-links">
+    <button onclick="document.getElementById('aws-study').showModal()">Read the Terraform case study →</button>
+    <a href="https://github.com/titus113198/aws-cloud-resume">View source on GitHub ↗</a>
+  </div>
+</article>
+<dialog id="aws-study" aria-label="AWS Cloud Resume case study"><form method="dialog"><button aria-label="Close">×</button></form>
+<small>01 / AWS Cloud Resume</small><h3>From running site to clean plan</h3>
+<h4>How a visit works</h4><p>Route 53 points the résumé subdomain at CloudFront, which serves the files from S3. The visitor counter uses a separate path through CloudFront to Lambda. DynamoDB adds one and returns the total in a single operation.</p>
+<h4>What I changed</h4><p>I imported the existing resources into Terraform. I kept the shared DNS zone outside this project and imported only the résumé alias.</p>
+<h4>Why the ZIP mattered</h4><p>Git checked out the Python file with different line endings on my Mac. The ZIP also stored different file permissions. I pinned both, matched the deployed hash, and restored the missing filename and publish settings in local state.</p>
+<h4>The result</h4><p>Terraform reported zero additions, changes or deletions. The deployed function stayed in place.</p>
+<a href="https://github.com/titus113198/aws-cloud-resume">View repository ↗</a></dialog>
+
+<div class="labs" id="homelab">
+  <section id="proxmox" aria-labelledby="proxmox-title">
+    <div class="marks">
+      <div><img src="logos/proxmox.svg" alt="" loading="lazy" decoding="async">Proxmox</div>
+    </div>
+    <div class="lab-body">
+      <small>02 / Infrastructure</small>
+      <h3 id="proxmox-title">Proxmox homelab</h3>
+      <p>I scale my lab from one node to three to test high availability and practice restoring virtual machines.</p>
+      <div role="group" aria-label="Explore Proxmox configurations">
+        <button>1 node</button><button aria-pressed="true">3 nodes</button><button>Restore</button>
+      </div>
+      <div class="lab-notes" aria-live="polite" aria-atomic="true">
+        <p hidden>I run Proxmox VE on bare metal with ZFS and LVM-thin for local storage. Separate VLANs keep staging and production VMs apart behind a UniFi firewall.</p>
+        <p>For cluster tests, I bring two more nodes online. An Unraid NAS provides shared storage over NFS so each host can reach the same VM disks.</p>
+        <p>Proxmox Backup Server backs up production and staging twice a week and other VMs weekly. I’ve restored VMs from those backups to verify recovery.</p>
+      </div>
+    </div>
+  </section>
+  <section id="observability" aria-labelledby="observability-title">
+    <div class="marks">
+      <div><img src="logos/grafana.svg" alt="" loading="lazy" decoding="async">Grafana</div>
+      <div><img src="logos/prometheus.svg" alt="" loading="lazy" decoding="async">Prometheus</div>
+      <div><img src="logos/loki.svg" alt="" loading="lazy" decoding="async">Loki</div>
+    </div>
+    <div class="lab-body">
+      <small>03 / Observability</small>
+      <h3 id="observability-title">Observability platform</h3>
+      <p>When a service slows down, I use metrics to see what changed and logs to investigate why.</p>
+      <div role="group" aria-label="Explore observability tools">
+        <button aria-pressed="true">Metrics</button><button>Logs</button><button>Uptime</button>
+      </div>
+      <div class="lab-notes" aria-live="polite" aria-atomic="true">
+        <p>Prometheus collects CPU, disk and network metrics through Node Exporter. I compare hosts and VMs in Grafana to see where resource pressure starts.</p>
+        <p>Grafana Alloy ships logs to Loki. If I see a spike on a dashboard, I can check log entries from the same time without signing in to each VM.</p>
+        <p>Uptime Kuma checks service availability and sends alerts through Pushover. I can then compare the outage window with metrics and logs.</p>
+      </div>
+    </div>
+  </section>
+  <section id="wazuh" aria-labelledby="wazuh-title">
+    <div class="marks">
+      <div><img src="logos/wazuh.svg" alt="" loading="lazy" decoding="async">Wazuh</div>
+    </div>
+    <div class="lab-body">
+      <small>04 / Security</small>
+      <h3 id="wazuh-title">Wazuh monitoring</h3>
+      <p>I deployed Wazuh XDR across Linux and Windows VMs to bring security events and vulnerability findings together.</p>
+      <div role="group" aria-label="Explore Wazuh security monitoring">
+        <button aria-pressed="true">Endpoints</button><button>Events</button><button>Findings</button>
+      </div>
+      <div class="lab-notes" aria-live="polite" aria-atomic="true">
+        <p>I host Wazuh on an Ubuntu VM in Proxmox. Agents on Linux and Windows send security data back to one place for review.</p>
+        <p>Centralized events let me compare activity across machines. For example, I can check whether failed sign-ins during a time window affected one VM or several.</p>
+        <p>Wazuh flags known vulnerabilities in installed software. I can use the affected package, version and host to decide which systems to patch first.</p>
+      </div>
+    </div>
+  </section>
+</div>
+</section>
+<section id="about" aria-labelledby="about-title">
+  <div class="bio">
+    <div class="intro">
+      <img src="images/avatar.webp" width="88" height="88" loading="lazy" decoding="async" alt="Illustrated portrait of Titus Greene">
+      <div>
+        <h2 id="about-title">About me<span>.</span></h2>
+        <small>RTP, NC</small>
+      </div>
+    </div>
+    <p>I’m a <strong>Systems Reliability Engineer II at Nutanix</strong> with six years in enterprise IT. I handle four to six production cases a day for commercial and federal customers running Nutanix AHV and VMware ESXi.</p>
+    <p>When an upgrade stalls or a cluster slows down, I start at the Linux command line. I check service health and logs, then trace the problem through the network or distributed storage. Afterward, I explain what happened, who it affected and how we fixed it.</p>
+    <p>At home, I scale my Proxmox lab from one node to three to test high availability. I use Grafana to see how the systems respond, and I test restores so I know my backups work. Off the clock, I’m a PC gamer.</p>
+  </div>
+  <div class="career" role="group" aria-label="Career and education">
+    <small>Experience</small>
+    <ol>
+      <li><strong>Nutanix</strong>Systems Reliability Engineer II<time datetime="2025-10">Oct 2025 – Present</time></li>
+      <li><strong>N-able</strong>Technical Support Engineer<time datetime="2021-12">Dec 2021 – Oct 2025</time></li>
+      <li><strong>PPD</strong>Desktop Support Engineer<time datetime="2020-11">Nov 2020 – Dec 2021</time></li>
+    </ol>
+    <small>Education</small>
+    <p><strong>Western Governors University</strong>MS · Cybersecurity and Information Assurance (2026)<br>BS · Information Technology (2024)</p>
+    <a href="https://www.linkedin.com/in/titus-greene-cissp-06b765154/">Full experience on LinkedIn ↗</a>
+  </div>
+</section>
+<section id="certs" aria-labelledby="cert-title">
+  <h2 id="cert-title">Certifications<span>.</span></h2>
+  <div class="credentials">
+    <section>
+      <h3>01 / Security &amp; networking</h3>
+      <ul>
+        <li><img src="images/cissp.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>CISSP</strong>ISC2 · Certified Information Systems Security Professional<span>Expires Apr 2028</span></div></li>
+        <li><img src="images/awssec.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>AWS Security – Specialty</strong>Amazon Web Services<span>Expires Oct 2027</span></div></li>
+        <li><img src="images/pentest.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>PenTest+</strong>CompTIA<span>Expires Sep 2028</span></div></li>
+        <li><img src="images/cysa.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>CySA+</strong>CompTIA · Cybersecurity Analyst<span>Expires Mar 2028</span></div></li>
+        <li><img src="images/security.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>Security+</strong>CompTIA<span>Expires Aug 2027</span></div></li>
+        <li><img src="images/network.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>Network+</strong>CompTIA<span>Expired Mar 2022</span></div></li>
+      </ul>
+    </section>
+    <section>
+      <h3>02 / Linux &amp; containers</h3>
+      <ul>
+        <li><img src="images/ex280.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>OpenShift · EX280</strong>Red Hat Certified System Administrator in OpenShift<span>Certified</span></div></li>
+        <li><img src="images/ex180.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>OpenShift · EX180</strong>Red Hat Certified Technologist in OpenShift<span>Certified</span></div></li>
+        <li><img src="images/cka.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>CKA</strong>Certified Kubernetes Administrator<span>Expires Jul 2028</span></div></li>
+        <li><img src="images/ckad.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>CKAD</strong>Certified Kubernetes Application Developer<span>Expires Jul 2028</span></div></li>
+        <li><img src="images/rhce.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>RHCE</strong>Red Hat Certified Engineer<span>Expires Apr 2028</span></div></li>
+        <li><img src="images/rhcsa.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>RHCSA</strong>Red Hat Certified System Administrator<span>Expires Nov 2027</span></div></li>
+      </ul>
+    </section>
+    <section>
+      <h3>03 / Cloud &amp; infrastructure</h3>
+      <ul>
+        <li><img src="images/ncm-mci.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>NCM-MCI</strong>Nutanix Certified Master – Multicloud Infrastructure<span>Exam 7.5 · Earned Oct 2026</span></div></li>
+        <li><img src="images/ncp-mci.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>NCP-MCI</strong>Nutanix Certified Professional – Multicloud Infrastructure<span>Issued Mar 2026</span></div></li>
+        <li><img src="images/az104.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>Azure Administrator</strong>Microsoft · Associate<span>Current</span></div></li>
+        <li><img src="images/aws-architect.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>AWS Solutions Architect</strong>Amazon Web Services · Associate<span>Expires May 2027</span></div></li>
+        <li><img src="images/sysops.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>AWS SysOps Administrator</strong>Amazon Web Services · Associate<span>Expires Oct 2027</span></div></li>
+        <li><img src="images/terraform.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>Terraform Associate</strong>HashiCorp<span>Expired Nov 2026</span></div></li>
+        <li><img src="images/azure-architect.webp" alt="" width="80" height="80" loading="lazy" decoding="async"><div><strong>Azure Solutions Architect</strong>Microsoft · Expert<span>Expired Nov 2025</span></div></li>
+      </ul>
+    </section>
+  </div>
+</section>
+</main><footer><a href="https://www.linkedin.com/in/titus-greene-cissp-06b765154/">Connect on LinkedIn ↗</a><a class="credit" href="https://github.com/selfhst/icons">Lab icons by selfh.st ↗</a><a href="#top">Back to top ↑</a>
+<a id="to-top" href="#top" aria-label="Back to top" hidden>↑</a></footer>
+</body></html>
