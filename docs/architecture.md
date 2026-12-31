@@ -50,13 +50,15 @@ The [AWS provider](../infra/provider.tf) uses `us-east-1`. The original nine imp
 | [DNS](../infra/route53.tf) | `aws_route53_record.website` | Only the résumé A alias in the shared public zone |
 | [Delivery](../infra/cloudfront.tf) | `aws_cloudfront_distribution.website` | Origin, cache behavior, domain alias and TLS settings |
 | [Storage](../infra/s3.tf) | `aws_s3_bucket.website` | Bucket and tags. Site uploads are separate from Terraform |
+| [Origin restrictions](../infra/origin-security.tf) | Bucket policy and four public access blocks | CloudFront reads only index.html and releases/* through the origin policy |
+| [Legacy endpoint](../infra/legacy-url.tf) | `aws_lambda_function_url.legacy` | Requires IAM. Separate from the active visitor counter |
 | [Compute](../infra/main.tf) | `aws_lambda_function.myfunc` and `aws_lambda_function_url.url1` | Python handler, deployment package reference and IAM-protected endpoint |
 | [Data](../infra/dynamodb.tf) | `aws_dynamodb_table.visitors` | Table schema and provisioned capacity of one read unit and one write unit. The application owns the item |
 | [Execution permissions](../infra/main.tf) | `aws_iam_role.iam_for_lambda`, `aws_iam_policy.iam_policy_for_resume_project` and `aws_iam_role_policy_attachment.attach_iam_policy_to_iam_role` | Role, custom policy and its attachment |
 | [Counter access](../infra/counter.tf) | Two Lambda permissions, a viewer function and a dedicated origin access control | Signed CloudFront access for the portfolio distribution |
 | [WAF](../infra/counter.tf) and [Free enrollment](../infra/free-plan.tf) | Dedicated web ACL and CloudFormation subscription stack | Stage-dependent resources for this distribution |
 
-The domain registration, hosted zone, other DNS records, wildcard certificate, S3 OAC and bucket policy remain outside this Terraform configuration. The existing checkout supplies `site_zone_id`, `site_s3_oac_id` and `site_certificate_arn` from the ignored `infra/site.auto.tfvars.json`. Keep that file with the private state backups. Tests use synthetic values.
+The domain registration, hosted zone, other DNS records, wildcard certificate and S3 OAC remain outside this Terraform configuration. The [origin security rollout](phase-3-security.md) adopted the bucket policy, public access block and legacy function URL. The existing checkout supplies `site_zone_id`, `site_s3_oac_id` and `site_certificate_arn` from the ignored `infra/site.auto.tfvars.json`. Keep that file with the private state backups. Tests use synthetic values.
 
 ## Publishing and access
 

@@ -12,6 +12,12 @@ mock_provider "aws" {
   mock_resource "aws_iam_role" {
     defaults = { arn = "arn:aws:iam::123456789012:role/test" }
   }
+  mock_resource "aws_s3_bucket" {
+    defaults = {
+      id  = "tg-resume-challenge"
+      arn = "arn:aws:s3:::tg-resume-challenge"
+    }
+  }
   mock_resource "aws_cloudfront_function" {
     defaults = { arn = "arn:aws:cloudfront::123456789012:function/test" }
   }
@@ -31,10 +37,46 @@ mock_provider "aws" {
 mock_provider "archive" {}
 
 variables {
-  cloudfront_stage     = "free"
-  site_zone_id         = "Z00000000000000000000"
-  site_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
-  site_s3_oac_id       = "TESTOAC"
+  adopt_existing_controls = false
+  cloudfront_stage        = "free"
+  site_zone_id            = "Z00000000000000000000"
+  site_certificate_arn    = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+  site_s3_oac_id          = "TESTOAC"
+}
+
+run "private_delivery" {
+  command   = apply
+  state_key = "origin"
+  assert {
+    condition = jsondecode(aws_s3_bucket_policy.website.policy).Statement == [{
+      Sid       = "AllowCloudFrontServicePrincipal"
+      Effect    = "Allow"
+      Principal = { Service = "cloudfront.amazonaws.com" }
+      Action    = "s3:GetObject"
+      Resource  = ["arn:aws:s3:::tg-resume-challenge/index.html", "arn:aws:s3:::tg-resume-challenge/releases/*"]
+      Condition = { StringEquals = { "AWS:SourceArn" = aws_cloudfront_distribution.website.arn } }
+    }]
+    error_message = "Only this distribution may read the homepage and releases via the bucket policy."
+  }
+  assert {
+    condition = (
+      aws_s3_bucket_public_access_block.website.block_public_acls &&
+      aws_s3_bucket_public_access_block.website.ignore_public_acls &&
+      aws_s3_bucket_public_access_block.website.block_public_policy &&
+      aws_s3_bucket_public_access_block.website.restrict_public_buckets
+    )
+    error_message = "All four bucket public access blocks are required."
+  }
+  assert {
+    condition = (
+      aws_lambda_function_url.legacy.function_name == "cloud-resume-api" &&
+      aws_lambda_function_url.legacy.authorization_type == "AWS_IAM" &&
+      length(aws_lambda_function_url.legacy.cors) == 0 &&
+      aws_lambda_function_url.url1.function_name == "myfunc" &&
+      aws_lambda_function_url.url1.authorization_type == "AWS_IAM"
+    )
+    error_message = "Keep the unused endpoint separate from the production counter and require signed access."
+  }
 }
 
 run "enroll_static" {

@@ -1,0 +1,14 @@
+# IMPORT ONLY. Never plan or apply this file. Remove the temporary copy after
+# importing the two exact grants. Their absence from infra retires them.
+resource "aws_lambda_permission" "legacy_url_public" {
+  function_name          = "cloud-resume-api"
+  statement_id           = "FunctionURLAllowPublicAccess"
+  action                 = "lambda:InvokeFunctionUrl"
+  principal              = "*"
+  function_url_auth_type = "NONE"
+}
+
+resource "aws_iam_role_policy_attachment" "legacy_dynamodb" {
+  role       = "cloud-resume-api-role-agcu4psv"
+  policy_arn = "arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess"
+}
