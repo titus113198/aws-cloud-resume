@@ -19,7 +19,7 @@ The live site includes **Download résumé**. Seven external links open in a new
 
 | Build | What to expect |
 | --- | --- |
-| [Source preview](../portfolio-preview/) | The button points to the ignored local `TG-AWS.pdf`. A fresh clone can test the markup without the file. |
+| [Source preview](../website/) | The button points to the ignored local `TG-AWS.pdf`. A fresh clone can test the markup without the file. |
 | Default local release build | Both modes omit the download button and PDF. |
 | CI with `--resume-link` | Both modes include the versioned link. Tests verify the filename, download attribute and absence of a PDF request on initial load. The artifact excludes the PDF. |
 | Local rehearsal with `--with-resume` | Tests also compare the staged PDF to the local original. Use a fresh private output directory. |
@@ -54,7 +54,7 @@ Expect **8 passes** in [the portfolio suite](../infra/tests/counter.tftest.hcl),
 
 ## Preview browser results
 
-The original [preview](../portfolio-preview/) review used isolated browser profiles with local assets. Firefox and the device emulations below were supplemental checks. The recurring workflow uses Chromium and WebKit.
+The original [preview](../website/) review used isolated browser profiles with local assets. Firefox and the device emulations below were supplemental checks. The recurring workflow uses Chromium and WebKit.
 
 | Browser | Layouts | axe-core 4.10.3 | Interaction coverage |
 | --- | --- | --- | --- |
@@ -72,9 +72,11 @@ The accessibility scans used axe’s available WCAG A and AA checks through 2.2 
 
 The Pixel 7, iPhone 13 and iPad (7th generation) emulation profiles all passed navigation to the AWS diagram, selection of DynamoDB, opening and closing the case study, selecting Wazuh findings and returning to the top.
 
+These screenshots show the current local release build, with production counting disabled on localhost.
+
 | Pixel 7 · Chromium | iPhone 13 · WebKit |
 | --- | --- |
-| ![Light portfolio with island animation control](screenshots/phone-light.jpg) | ![Dark portfolio on a smaller phone viewport](screenshots/phone-dark.jpg) |
+| ![Light portfolio with the résumé download and pixel-art island](screenshots/phone-light.jpg) | ![Dark portfolio with the résumé download and pixel-art island](screenshots/phone-dark.jpg) |
 
 ## Changes made during testing
 
@@ -125,7 +127,7 @@ These historical measurements cover the image optimization pass before the glass
 
 Sizes count unique file contents before HTTP compression and exclude the optional PDF. The initial measurement includes requests made through 550 ms after the load event. The full measurement forces every image to decode. The biggest gain was in finishing page loading. The first visible content appeared at about the same time in both versions.
 
-The [island renderer](../portfolio-preview/island.js) caches two 240 × 200 canvas layers. It rebuilds them when the theme changes. The waterfall, rack lights, terminal cursor, cloud signal, stars and fireflies keep their original 170 ms cadence. In a Chromium comparison, all 60 sampled frames for each theme matched the previous canvas pixel for pixel. Average calls to draw or clear the visible canvas dropped from 6,466 to 49 per daytime frame and from 6,810 to 167 at night. These counts exclude the initial layer build and do not measure battery consumption.
+The [island renderer](../website/island.js) caches two 240 × 200 canvas layers. It rebuilds them when the theme changes. The waterfall, rack lights, terminal cursor, cloud signal, stars and fireflies keep their original 170 ms cadence. In a Chromium comparison, all 60 sampled frames for each theme matched the previous canvas pixel for pixel. Average calls to draw or clear the visible canvas dropped from 6,466 to 49 per daytime frame and from 6,810 to 167 at night. These counts exclude the initial layer build and do not measure battery consumption.
 
 The [preview tests](../tests/portfolio.cjs) now check that animation stops offscreen and resumes on return. They also flag a full page of 300,000 bytes or more. The final preview passed Chromium and WebKit interaction checks, the three mobile emulation profiles, the separate Firefox checks and all 22 accessibility scans.
 

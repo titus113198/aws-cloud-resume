@@ -20,9 +20,9 @@ node --test tests/counter.cjs
 node tests/portfolio.cjs chromium webkit
 ```
 
-With no output argument, the builder and release tests use `dist/`. Only the selected build is uploaded as a workflow artifact. Its root contains `index.html` and a content-versioned `releases/` directory. The builder reads the referenced styles, scripts, WebP images and SVG icons. Default builds omit the résumé download and legacy site. The only shared legacy input is the reviewed [counter client](../Resume_Project/counter.js).
+With no output argument, the builder and release tests use `dist/`. Only the selected build is uploaded as a workflow artifact. Its root contains `index.html` and a content-versioned `releases/` directory. The builder reads the referenced styles, scripts, WebP images and SVG icons. Default builds omit the résumé download. The live build replaces the local preview counter with the [production counter](../website/counter.js).
 
-For a private download rehearsal, use a fresh output directory and pass `--with-resume` to both the builder and the release tests. This includes the ignored local `portfolio-preview/TG-AWS.pdf` as `Titus-Greene-Resume.pdf` under the versioned prefix. The tests compare its bytes and verify that initial page loads skip the PDF. GitHub Actions runs these checks with `--resume-link` and the approved SHA-256 digest. This produces the same release prefix with no PDF in the workflow artifact.
+For a private download rehearsal, use a fresh output directory and pass `--with-resume` to both the builder and the release tests. This includes the ignored local `website/TG-AWS.pdf` as `Titus-Greene-Resume.pdf` under the versioned prefix. The tests compare its bytes and verify that initial page loads skip the PDF. GitHub Actions runs these checks with `--resume-link` and the approved SHA-256 digest. This produces the same release prefix with no PDF in the workflow artifact.
 
 ## Publishing a résumé
 

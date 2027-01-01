@@ -1,6 +1,6 @@
 # Phase 3 · Origin and legacy function security
 
-**Deployed December 31, 2026.** The approved production plan adopted three settings, updated those settings in place and removed two grants. The refreshed Free-stage plan returned exit code 0. The original local provider override was restored. The account monitoring proposal remains separate and undeployed.
+**Deployed December 31, 2026.** The approved production plan adopted three settings, updated those settings in place and removed two grants. The refreshed Free-stage plan returned exit code 0. The original local provider override was restored. The [account monitoring deployment](phase-4-security.md) followed in Phase 4.
 
 ## Production checks
 

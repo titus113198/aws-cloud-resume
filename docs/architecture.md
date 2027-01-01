@@ -32,7 +32,7 @@ flowchart LR
 
 ### 2. Count the page view
 
-1. The [live client](../Resume_Project/counter.js) sends an empty POST to the same domain. The [viewer function](../infra/counter-guard.js) checks the method, path, origin and request headers.
+1. The [live client](../website/counter.js) sends an empty POST to the same domain. The [viewer function](../infra/counter-guard.js) checks the method, path, origin and request headers.
 2. CloudFront signs the request to the IAM-protected function URL using Origin Access Control. The [Python handler](../infra/lambda/func.py) atomically adds one to `views` on the item with string key `id = "1"`.
 3. The returned total is uncached. A failure leaves the static page readable. A successful refresh counts another view.
 

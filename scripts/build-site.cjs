@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const {createHash} = require('node:crypto')
 const root = path.join(__dirname, '..')
-const preview = path.join(root, 'portfolio-preview')
+const site = path.join(root, 'website')
 // CI stages the link only. The protected publisher supplies the matching PDF.
 const includeResume = process.argv.includes('--with-resume')
 const linkOnly = process.argv.includes('--resume-link')
@@ -21,23 +21,23 @@ function read(base, name) {
 
 function build(mode, output) {
   const assets = new Map()
-  let html = read(preview, 'index.html').toString()
+  let html = read(site, 'index.html').toString()
   const localScript = '<script defer src="preview-counter.js"></script>'
   if (!html.includes(localScript)) throw new Error('Missing preview counter script')
   if (mode === 'live') {
     html = html.replace(localScript, '<script defer src="counter.js"></script>')
-    assets.set('counter.js', read(root, 'Resume_Project/counter.js'))
+    assets.set('counter.js', read(site, 'counter.js'))
   } else {
     html = html.replace(localScript, '').replace('>Page views</span>', '>Page views paused</span>')
   }
 
   // The walkthrough loads these logos relative to portfolio.js.
-  for (const [,logo] of read(preview, 'portfolio.js').toString().matchAll(/'(logos\/(?:aws\/)?[\w.-]+\.svg)'/g)) {
-    assets.set(logo, read(preview, logo))
+  for (const [,logo] of read(site, 'portfolio.js').toString().matchAll(/'(logos\/(?:aws\/)?[\w.-]+\.svg)'/g)) {
+    assets.set(logo, read(site, logo))
   }
   const download = /<a class="resume" href="TG-AWS\.pdf"[^>]*>[\s\S]*?<\/a>/
   if (!download.test(html)) throw new Error('Expected the résumé download link')
-  const pdf = includeResume ? read(preview, 'TG-AWS.pdf') : null
+  const pdf = includeResume ? read(site, 'TG-AWS.pdf') : null
   if (pdf && !pdf.subarray(0, 5).equals(Buffer.from('%PDF-'))) throw new Error('Invalid résumé PDF')
   const digest = pdf ? createHash('sha256').update(pdf).digest('hex') : process.env.RESUME_SHA256
   if (includeResume || linkOnly) {
@@ -48,7 +48,7 @@ function build(mode, output) {
   }
   const references = /(?:href|src)="([\w-]+\.(?:css|js)|images\/[\w-]+\.webp|logos\/[\w-]+\.svg|Titus-Greene-Resume\.pdf)"/g
   for (const [,name] of html.matchAll(references)) {
-    if (name !== resumeFile && !assets.has(name)) assets.set(name, read(preview, name))
+    if (name !== resumeFile && !assets.has(name)) assets.set(name, read(site, name))
   }
   if (/preview-counter|greene:preview|TG-AWS\.pdf/i.test(html) ||
       (!includeResume && !linkOnly && /\.pdf/i.test(html))) throw new Error('Private or preview reference')

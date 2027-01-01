@@ -59,7 +59,7 @@ async function check(browser, mode, origin, status) {
     assert.equal(await download.getAttribute('download'), 'Titus-Greene-Resume.pdf')
     assert(!await download.getAttribute('target'))
     assert(files.includes(href.replace('Titus-Greene-Resume.pdf','images/avatar-glasses.webp')))
-    if (withResume) assert.deepEqual(fs.readFileSync(path.join(dir, href)), fs.readFileSync(path.join(__dirname, '../portfolio-preview/TG-AWS.pdf')))
+    if (withResume) assert.deepEqual(fs.readFileSync(path.join(dir, href)), fs.readFileSync(path.join(__dirname, '../website/TG-AWS.pdf')))
     assert(!loaded.has(href), 'PDF should load only when requested')
   }
   const external = page.locator('a[href^="https://"]')
