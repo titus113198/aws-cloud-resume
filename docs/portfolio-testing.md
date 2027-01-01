@@ -11,7 +11,7 @@ The GitHub Actions `check` job runs on pull requests, pushes to `main` and `v2`,
 | [Browser counter](../tests/counter.cjs) and [Lambda](../tests/test_counter.py) | The client handles responses and failures, and the Python handler updates the mocked DynamoDB table. |
 | [Release builds](../tests/release.cjs) | Maintenance makes no counter request. Live makes one POST on the production hostname and shows an unavailable count on failure. Localhost leaves the live counter alone. |
 | [Preview](../tests/portfolio.cjs) | Chromium and WebKit exercise 15 viewport sizes each, accessibility scans, keyboard navigation, motion preferences, storage and interactive controls. |
-| [Terraform](#terraform-checks) | Both roots pass formatting, initialization, validation and mocked tests without real account inputs or production state. |
+| [Terraform](#terraform-checks) | The portfolio, account security and state bootstrap roots pass formatting, initialization, validation and mocked tests without real account inputs or production state. |
 
 ### Résumé and link behavior
 
@@ -35,13 +35,13 @@ Use Terraform 1.17.3 to match CI. Run the following from the repository root. It
 (
   set -eu
   qa="$(mktemp -d)"
-  git archive HEAD infra account-security > "$qa/roots.tar"
+  git archive HEAD infra account-security state-bootstrap > "$qa/roots.tar"
   tar -xf "$qa/roots.tar" -C "$qa"
   unset AWS_PROFILE AWS_DEFAULT_PROFILE AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
-  unset TF_DATA_DIR TF_WORKSPACE TF_VAR_contact TF_VAR_account_id
+  unset TF_DATA_DIR TF_WORKSPACE TF_VAR_contact TF_VAR_account_id TF_VAR_administrator_arn
   export AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null
   export AWS_EC2_METADATA_DISABLED=true
-  for root in infra account-security; do
+  for root in infra account-security state-bootstrap; do
     terraform -chdir="$qa/$root" fmt -check -recursive
     terraform -chdir="$qa/$root" init -backend=false -lockfile=readonly -input=false
     terraform -chdir="$qa/$root" validate
@@ -50,7 +50,7 @@ Use Terraform 1.17.3 to match CI. Run the following from the repository root. It
 )
 ```
 
-Expect **8 passes** in [the portfolio suite](../infra/tests/counter.tftest.hcl) and **5 passes** in [the security suite](../account-security/tests/alerts.tftest.hcl). The second suite checks the audit trail and bucket, both retention prefixes, invalid contact rejection, regional sign-in alerts and sensitive root actions. These tests exercise Terraform configuration. Actual log integrity and email delivery require [separate AWS verification](phase-4-security.md#verification-after-changes).
+Expect **8 passes** in [the portfolio suite](../infra/tests/counter.tftest.hcl), **5 passes** in [the security suite](../account-security/tests/alerts.tftest.hcl) and **4 passes** in [the state bucket suite](../state-bootstrap/tests/bucket.tftest.hcl). The security suite checks the audit trail and bucket, both retention prefixes, invalid contact rejection, regional sign-in alerts and sensitive root actions. The bootstrap tests check identity, access, encryption, versioning and lifecycle rules. Actual log integrity and email delivery require [separate AWS verification](phase-4-security.md#verification-after-changes).
 
 ## Preview browser results
 

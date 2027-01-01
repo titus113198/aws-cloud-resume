@@ -1,6 +1,6 @@
 # Phase 4 · Root alerts and 365-day audit history
 
-**Deployed on January 1, 2027 UTC.** Terraform created 30 resources with no updates or deletions. The [account configuration](../account-security/main.tf) uses its own local state. The portfolio state checksum stayed unchanged.
+**Deployed on January 1, 2027 UTC.** Terraform created 30 resources with no updates or deletions. The [account configuration](../account-security/main.tf) kept its own state and the portfolio state checksum stayed unchanged. [Phase 6.1](remote-state.md) subsequently moved both states to separate locked S3 keys.
 
 ## Deployment verification
 

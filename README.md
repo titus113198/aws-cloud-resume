@@ -35,8 +35,9 @@ The badges show the latest **push checks** for each branch. The [workflow](.gith
 | --- | --- |
 | [Portfolio](infra/) | [Eight tests](infra/tests/counter.tftest.hcl) cover private delivery, counter access, CloudFront Free enrollment and rollback. |
 | [Account security](account-security/) | [Five tests](account-security/tests/alerts.tftest.hcl) cover the trail, log retention, contact validation, alert rules and publishing permissions. |
+| [State bucket](state-bootstrap/) | [Four tests](state-bootstrap/tests/bucket.tftest.hcl) check bucket safeguards, history, access and administrator identity. |
 
-The configurations keep separate local state. CI uses synthetic inputs and needs no AWS credentials for these tests. [Run the checks locally](docs/portfolio-testing.md#terraform-checks).
+The portfolio and account security configurations use separate keys in a private, versioned S3 bucket. Terraform locks each state independently. The [remote state guide](docs/remote-state.md) covers access, verified migration results and rollback. Only the bucket bootstrap uses local state. CI uses synthetic inputs and needs no AWS credentials for these tests. [Run the checks locally](docs/portfolio-testing.md#terraform-checks).
 
 ## Run the preview locally
 

@@ -67,12 +67,13 @@ The [SECURITY alternate contact](../account-security/main.tf) gives AWS a separa
 
 ## What Terraform owns
 
-The two Terraform roots use independent local state. A fresh clone contains configuration, dependency locks and synthetic tests. Keep real inputs, state, saved plans and backups private.
+The portfolio and account security roots use [independent S3 state keys and native locks](remote-state.md). The dedicated bucket uses versioning and retains superseded versions for 90 days. Its bootstrap root keeps separate local state. A fresh clone contains configuration, dependency locks and synthetic tests. Keep backend settings, inputs, state, saved plans and backups private.
 
 | Root | Scope | Mock tests |
 | --- | --- | --- |
 | [`infra/`](../infra/) | Portfolio delivery, signed counter, WAF and CloudFront Free enrollment | [8 rollout tests](../infra/tests/counter.tftest.hcl) |
 | [`account-security/`](../account-security/) | One alternate contact, five audit resources and eight alert resources in each of three Regions | [5 security tests](../account-security/tests/alerts.tftest.hcl) |
+| [`state-bootstrap/`](../state-bootstrap/) | Private state bucket and six safeguards, managed independently from the two remote roots | [4 bucket tests](../state-bootstrap/tests/bucket.tftest.hcl) |
 
 ### Portfolio resource inventory
 
@@ -103,14 +104,15 @@ flowchart TD
     B["Manual run on main"] --> C
     C --> I["Portfolio Terraform checks"]
     I --> S["Account security Terraform checks"]
-    S -->|Pull request or push| F["Checks complete"]
-    S -->|Manual release| G["Check mode, domain and production environment"]
+    S --> T["State bucket safeguard tests"]
+    T -->|Pull request or push| F["Checks complete"]
+    T -->|Manual release| G["Check mode, domain and production environment"]
     G --> P["Verify approved PDF and obtain AWS credentials via OIDC"]
     P --> U["Upload and verify versioned assets"]
     U --> H["Replace homepage and refresh CloudFront"]
 ```
 
-The **check** job uses mocked Terraform providers and synthetic inputs. It never applies infrastructure changes. For a manual run from `main`, it uploads the selected site build only after both suites pass. The build contains the résumé link. The PDF, checkout and Terraform files stay outside the artifact.
+The **check** job uses mocked Terraform providers and synthetic inputs. It never applies infrastructure changes. For a manual run from `main`, it uploads the selected site build only after all three suites pass. The build contains the résumé link. The PDF, checkout and Terraform files stay outside the artifact.
 
 The **publish** job requires a successful check, a manual run on `main`, an allowed mode and the exact domain confirmation. It reconstructs the approved PDF from the production environment and verifies its checksum before requesting short-lived AWS credentials. It uploads and verifies the versioned assets through CloudFront before replacing `index.html`. Finally, it invalidates and checks both homepage paths. See [release and recovery](site-release.md).
 
