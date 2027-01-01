@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | [Portfolio](../infra/backend.tf) | `state/portfolio/terraform.tfstate` | 18 managed instances |
 | [Account security](../account-security/backend.tf) | `state/account-security/terraform.tfstate` | 30 managed instances, including private contact data |
-| [Bucket bootstrap](../state-bootstrap/) | Separate local state with an owner-only backup on the encrypted workstation | Seven S3 resources |
+| [Bucket bootstrap](../state-bootstrap/) | Separate local state with a verified encrypted off-device backup | Seven S3 resources |
 
 Both roots had clean plans before migration. Each S3 version was downloaded independently and compared with the original and final Terraform snapshots. Resource addresses, contents and outputs matched. Terraform assigned new lineage and serial values. The verifier sorts independent validation records because their order can change between state pulls.
 
@@ -36,7 +36,7 @@ for root in infra account-security; do
 done
 ```
 
-Do not initialize a new bootstrap over the existing bucket. For bootstrap work, recover the latest private local bootstrap state first and set `TF_VAR_administrator_arn` to the verified administrator ARN. Keep a current encrypted off-device backup independently of S3. The migration created a private backup on the same Mac. No external backup destination was configured.
+Do not initialize a new bootstrap over the existing bucket. For bootstrap work, recover the latest private local bootstrap state first and set `TF_VAR_administrator_arn` to the verified administrator ARN. After migration, I created an AES-256 encrypted backup of the bootstrap state, tested a local restore against the original byte for byte, and confirmed the encrypted file synced off-device. This is a one-time snapshot. Refresh it after any bootstrap change and keep the recovery key separate. Verify the latest inventory before restoring.
 
 ## Bucket controls
 

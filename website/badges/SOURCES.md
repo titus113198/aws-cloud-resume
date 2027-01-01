@@ -1,6 +1,6 @@
 # Certification artwork
 
-These are issuer graphics for certification types, not personal verification links. The preview uses optimized WebP copies. Four originals come from the résumé site assets. Other images come from the issuer pages or their Credly assets.
+These are issuer graphics for certification types, not personal verification links. The website uses optimized WebP copies. Four originals were preserved from the first résumé site. Other images come from the issuer pages or their Credly assets.
 
 | Certification | Image source |
 | --- | --- |

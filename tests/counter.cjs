@@ -6,7 +6,7 @@ const path = require('node:path')
 const vm = require('node:vm')
 
 const read = file => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8')
-const client = read('Resume_Project/counter.js')
+const client = read('website/counter.js')
 const guard = vm.runInNewContext(read('infra/counter-guard.js') + '\nhandler')
 const domain = 'resume.greeneteck.com'
 const origin = 'https://' + domain

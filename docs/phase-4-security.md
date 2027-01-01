@@ -9,8 +9,8 @@
 - All six EventBridge rules are enabled. The targets, templates and publishing roles matched their regional topics. AWS matched the expected result for all 60 synthetic cases against the deployed patterns.
 - Each of the three subscriptions was confirmed. For the test window beginning at 00:26 UTC, CloudWatch reported one SNS message published, one notification delivered and zero failures per Region. These were direct SNS tests. Inbox placement and a real root event passing through EventBridge are separate checks.
 - An encrypted CloudTrail log arrived in S3 with expiration metadata. Expiration was verified through configuration and metadata only.
-- AWS CLI validation passed for the initial [signed digests](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html) in all 17 enabled Regions. Their interval ended when logging began, so they referenced zero log files. **Audit log verification remains open.** Run [`aws cloudtrail validate-logs`](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-cli.html) in each Region for the first active interval. Check the number of referenced files against the delivered logs before recording the result.
-- A refresh-only operation recorded the three confirmations in the private local state. The final Terraform plan returned exit code 0 with no changes.
+- CloudTrail integrity validation passed in all 17 enabled Regions. The first digests covered the start of logging and referenced no files. A follow-up check validated **34 signed digests and all 44 referenced log files**, with no missing or invalid files. Eight newer files were outside that signed interval. For repeat checks, run [`aws cloudtrail validate-logs`](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-cli.html) per Region and compare the signed interval with the delivered logs.
+- A refresh-only operation recorded the three confirmations in the then-local state before the migration to S3. The final Terraform plan returned exit code 0 with no changes.
 
 ## What Phase 4 protects
 

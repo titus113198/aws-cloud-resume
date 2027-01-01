@@ -36,7 +36,7 @@ async function test(engine) {
     page.on('pageerror', error => errors.push(error.message))
     await page.route('**/*', async route => {
       const url = new URL(route.request().url())
-      if (url.origin !== origin || !/^\/portfolio-preview\/[\w./-]+\.(html|css|js|svg|webp)$/.test(url.pathname)) {
+      if (url.origin !== origin || !/^\/website\/[\w./-]+\.(html|css|js|svg|webp)$/.test(url.pathname)) {
         errors.push('Unexpected request ' + url.pathname)
         return route.abort()
       }
@@ -45,7 +45,7 @@ async function test(engine) {
       await route.fulfill({path: file})
     })
     await page.addInitScript({path: axe})
-    await page.goto(origin + '/portfolio-preview/index.html')
+    await page.goto(origin + '/website/index.html')
     const at = selector => page.locator(selector)
     const external = at('a[href^="https://"]')
     assert.equal(await external.count(), 7)
