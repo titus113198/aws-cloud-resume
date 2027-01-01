@@ -1,4 +1,12 @@
 /dist/
 /node_modules/
 *.tfplan
+*.tfbackend
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan.json
+*.plan
+**/.terraform/
+crash*.log
 __pycache__/

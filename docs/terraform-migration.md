@@ -49,7 +49,7 @@ I ran `terraform validate` and a full, refreshed `terraform plan -detailed-exitc
 
 The migration used Terraform 1.17.3 with the [locked providers](../infra/.terraform.lock.hcl) for AWS 5.48.0 and Archive 2.4.2. The archive data source generates a local file and is separate from the nine AWS resources.
 
-**State handling** — The authoritative state is local to the original checkout. A clone contains the configuration only. Keep state, backups, saved plans, local overrides and credentials private. Before any future infrastructure change, verify the backend, workspace, AWS identity and resource inventory. An unexpectedly empty state is a reason to stop and locate the existing state.
+**State handling** — The original imports used local state. [Phase 6.1](remote-state.md) moved the portfolio and account security states to separate S3 keys. Only the bucket bootstrap retains authoritative local state. Keep state, backups, saved plans, local overrides and credentials private. Before any future infrastructure change, verify the backend, workspace, AWS identity and resource inventory. An unexpectedly empty state is a reason to stop and locate the existing state.
 
 ## Later counter release
 

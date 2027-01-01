@@ -64,6 +64,15 @@ jobs:
           terraform init -backend=false -lockfile=readonly -input=false
           terraform validate
           terraform test
+      - name: Validate state bucket safeguards with mocked AWS
+        working-directory: state-bootstrap
+        env:
+          AWS_EC2_METADATA_DISABLED: "true"
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -lockfile=readonly -input=false
+          terraform validate
+          terraform test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         with:
